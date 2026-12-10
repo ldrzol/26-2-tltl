@@ -644,6 +644,25 @@ a.genre-card:hover,
   margin-top: 14px;
 }
 
+/* 이야기 건너뛰기 버튼 (이야기 진행 화면 오른쪽 위) */
+.story-skip {
+  position: absolute;
+  right: 12px;
+  top: 16px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 50px;
+  background: #f1eef6;
+  color: #6b5a86;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.story-skip:disabled {
+  opacity: 0.5;
+}
+
 /* 학습 완료 화면: "한 번에 통과했어요!" (별점 = 몇 번째 도전에 통과했는지) */
 .done-tries {
   align-self: center;

@@ -261,6 +261,10 @@ function StoryStep({ title, bg, text, busy, error, onExit, onNext }) {
           <img src={caretLeft} alt="" width="28" height="28" />
         </button>
         <h1 className="top-bar-title">{title}</h1>
+        {/* 남은 이야기 페이지를 건너뛰고 문제로 (문제 화면의 '이야기 다시 보기'로 지문은 계속 볼 수 있다) */}
+        <button type="button" className="story-skip" onClick={() => !busy && onNext()} disabled={busy}>
+          건너뛰기
+        </button>
       </header>
 
       <button type="button" className="story-dialog" onClick={next} disabled={busy}>
