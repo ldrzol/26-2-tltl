@@ -1,3 +1,4 @@
+import './loadEnv.mjs'; // server/.env → process.env (가장 먼저)
 import express from 'express';
 import { getStory, getEpisode } from './storyService.mjs';
 import { getQuiz } from './quizService.mjs';

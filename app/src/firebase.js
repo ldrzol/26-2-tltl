@@ -13,7 +13,7 @@ const firebaseConfig = {
 
 if (!firebaseConfig.apiKey) {
   console.error(
-    '[firebase] 설정값이 없습니다. app/.env.example 을 복사해 app/.env.local 을 만들고 값을 채워주세요.',
+    '[firebase] 설정값이 없습니다. 프로젝트 최상위에서 npm start 로 입력하거나, app/.env.example 을 복사해 app/.env.local 을 만들고 값을 채워주세요.',
   )
 }
 

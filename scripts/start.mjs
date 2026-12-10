@@ -5,7 +5,8 @@
  * 1) 설정 확인 — 비어 있는 값만 물어보고 저장 (GitHub에 올라가지 않는 파일)
  *    - Firebase 설정  → app/.env.local   (app/.gitignore 의 *.local)
  *    - Gemini API 키  → server/.env      (server/.gitignore 의 .env)
- *      시스템 환경변수 GEMINI_API_KEY 가 이미 있으면 그걸 쓰고 묻지 않는다.
+ *      시스템 환경변수 GEMINI_API_KEY 가 이미 있으면 그걸 쓰고 묻지 않는다 (시스템 환경변수가 우선).
+ *      백엔드는 시작할 때 server/loadEnv.mjs 로 server/.env 를 스스로 읽는다.
  * 2) app · server 패키지가 없으면 설치
  * 3) 프론트엔드(Vite)와 백엔드(Express)를 이 터미널 하나에서 같이 실행
  * 4) /api/health 로 연결 확인 → 접속 주소 안내.  Ctrl+C 한 번이면 둘 다 종료
@@ -122,27 +123,28 @@ async function ensureFirebase() {
   console.log(c.green('✓ app/.env.local 저장 완료'))
 }
 
-/** @returns 백엔드에 넘길 환경변수 */
+/** 우선순위: 시스템 환경변수 GEMINI_API_KEY > server/.env (server/loadEnv.mjs 와 같은 규칙) */
 async function ensureGemini() {
   const fileEnv = readEnv(SERVER_ENV)
-  if (!RESET && process.env.GEMINI_API_KEY) {
+  if (process.env.GEMINI_API_KEY) {
     console.log(c.green('✓ Gemini API 키') + c.dim('  시스템 환경변수 GEMINI_API_KEY'))
-    return fileEnv
+    if (RESET) console.log(c.dim('  시스템 환경변수가 우선이라 여기서 바꾸지 않아요. 바꾸려면 시스템 환경변수를 수정해 주세요.'))
+    return
   }
   if (!RESET && fileEnv.GEMINI_API_KEY) {
     console.log(c.green('✓ Gemini API 키') + c.dim('  server/.env'))
-    return fileEnv
+    return
   }
   console.log(c.bold('\nGemini API 키를 입력해 주세요.') + c.dim('  (Google AI Studio > Get API key)'))
   console.log(c.dim('  server/.env 에 저장되고 GitHub에는 올라가지 않아요. 입력은 * 로 가려져요.'))
   const key = await ask('  GEMINI_API_KEY (없으면 Enter): ', { secret: true })
   if (!key) {
-    console.log(c.yellow('  ! 키 없이 실행해요. 글쓰기 AI 평가는 동작하지 않아요. (나중에 npm run setup)'))
-    return fileEnv
+    if (fileEnv.GEMINI_API_KEY) console.log(c.dim('  기존 키를 그대로 써요.'))
+    else console.log(c.yellow('  ! 키 없이 실행해요. 글쓰기 AI 평가는 동작하지 않아요. (나중에 npm run setup)'))
+    return
   }
   writeEnv(SERVER_ENV, { GEMINI_API_KEY: key })
   console.log(c.green('✓ server/.env 저장 완료'))
-  return readEnv(SERVER_ENV)
 }
 
 // ── 2) 패키지 설치 ─────────────────────────────────────────
@@ -225,7 +227,7 @@ async function main() {
 
   console.log(c.bold(c.magenta('\n📚 또랑또랑 실행 준비\n')))
   await ensureFirebase()
-  const serverEnv = await ensureGemini()
+  await ensureGemini()
   ensureInstalled(APP, 'app')
   ensureInstalled(SERVER, 'server')
   if (process.argv.includes('--setup-only')) return
@@ -234,10 +236,8 @@ async function main() {
   process.on('SIGINT', () => stopAll(0))
   process.on('SIGTERM', () => stopAll(0))
 
-  run('server', c.cyan, process.execPath, ['index.mjs'], {
-    cwd: SERVER,
-    env: { ...process.env, ...serverEnv },
-  })
+  // 백엔드는 server/loadEnv.mjs 로 server/.env 를 스스로 읽는다
+  run('server', c.cyan, process.execPath, ['index.mjs'], { cwd: SERVER })
   const app = run('app', c.magenta, 'npm', ['run', 'dev'], { cwd: APP, shell: IS_WIN })
 
   // Vite 가 5173 이 사용 중이면 다른 포트를 쓰므로 실제 주소를 출력에서 읽는다

@@ -1,3 +1,4 @@
+import './loadEnv.mjs'; // server/.env → process.env (가장 먼저)
 import { GoogleGenAI } from '@google/genai';
 
 const ai = new GoogleGenAI({
