@@ -17,6 +17,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { createServer } from 'node:net'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
@@ -27,6 +28,7 @@ const APP_ENV = join(APP, '.env.local')
 const APP_ENV_EXAMPLE = join(APP, '.env.example')
 const SERVER_ENV = join(SERVER, '.env')
 const IS_WIN = process.platform === 'win32'
+const SERVER_PORT = 3000 // server/index.mjs 의 PORT, app/vite.config.js 의 /api 프록시 대상
 const RESET = process.argv.includes('--setup')
 
 const FIREBASE_KEYS = [
@@ -151,7 +153,9 @@ async function ensureGemini() {
 function ensureInstalled(dir, name) {
   if (existsSync(join(dir, 'node_modules'))) return
   console.log(c.bold(`\n${name} 패키지를 설치하는 중… (처음 한 번만)`))
-  const r = spawnSync('npm', ['install'], { cwd: dir, stdio: 'inherit', shell: IS_WIN })
+  const r = IS_WIN
+    ? spawnSync('npm install', { cwd: dir, stdio: 'inherit', shell: true })
+    : spawnSync('npm', ['install'], { cwd: dir, stdio: 'inherit' })
   if (r.status !== 0) {
     console.error(c.red(`✗ ${name} 패키지 설치에 실패했어요. 위 오류를 확인해 주세요.`))
     process.exit(1)
@@ -181,7 +185,7 @@ function run(label, color, command, args, options) {
   forward(child.stderr, process.stderr)
   child.on('exit', (code) => {
     if (stopping) return
-    console.error(c.red(`\n✗ ${label}이(가) 종료됐어요 (코드 ${code}). 나머지도 종료합니다.`))
+    console.error(c.red(`\n✗ ${label}이(가) 종료됐어요 (코드 ${code}). 위의 [${label}] 메시지를 확인해 주세요. 나머지도 종료합니다.`))
     stopAll(1)
   })
   children.push(child)
@@ -198,6 +202,16 @@ function stopAll(code = 0) {
     else child.kill('SIGINT')
   }
   setTimeout(() => process.exit(code), 300)
+}
+
+/** 포트가 비어 있는지 (이전에 켜 둔 서버가 남아 있으면 새 서버가 뜨지 못한다) */
+function isPortFree(port) {
+  return new Promise((resolve) => {
+    const probe = createServer()
+    probe.once('error', () => resolve(false))
+    probe.once('listening', () => probe.close(() => resolve(true)))
+    probe.listen(port)
+  })
 }
 
 const stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*m/g, '')
@@ -232,13 +246,29 @@ async function main() {
   ensureInstalled(SERVER, 'server')
   if (process.argv.includes('--setup-only')) return
 
+  if (!(await isPortFree(SERVER_PORT))) {
+    console.error(c.red(`\n✗ ${SERVER_PORT}번 포트를 이미 다른 프로그램이 쓰고 있어요. 이전에 켜 둔 백엔드 서버가 남아 있을 가능성이 커요.`))
+    console.error('  그 터미널에서 Ctrl+C 로 끄거나, 아래 명령으로 끈 뒤 다시 npm start 해 주세요.')
+    console.error(
+      c.cyan(
+        IS_WIN
+          ? `  Stop-Process -Id (Get-NetTCPConnection -LocalPort ${SERVER_PORT} -State Listen).OwningProcess -Force`
+          : `  kill $(lsof -t -i :${SERVER_PORT})`,
+      ),
+    )
+    process.exit(1)
+  }
+
   console.log(c.bold('\n프론트엔드와 백엔드를 실행합니다… (끄려면 Ctrl+C)\n'))
   process.on('SIGINT', () => stopAll(0))
   process.on('SIGTERM', () => stopAll(0))
 
   // 백엔드는 server/loadEnv.mjs 로 server/.env 를 스스로 읽는다
   run('server', c.cyan, process.execPath, ['index.mjs'], { cwd: SERVER })
-  const app = run('app', c.magenta, 'npm', ['run', 'dev'], { cwd: APP, shell: IS_WIN })
+  // Windows 에서는 npm 이 npm.cmd 라 셸로 실행 (인자 배열 대신 한 줄 명령: Node 경고 DEP0190 방지)
+  const app = IS_WIN
+    ? run('app', c.magenta, 'npm run dev', [], { cwd: APP, shell: true })
+    : run('app', c.magenta, 'npm', ['run', 'dev'], { cwd: APP })
 
   // Vite 가 5173 이 사용 중이면 다른 포트를 쓰므로 실제 주소를 출력에서 읽는다
   const appUrl = new Promise((resolve) => {

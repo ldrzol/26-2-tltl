@@ -204,6 +204,15 @@ app.post('/api/writing/grade', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
+// Express 5: 포트를 열지 못하면 콜백에 에러가 온다 (이전에는 무시하고 "실행"이라고 찍은 뒤 조용히 꺼졌음)
+app.listen(PORT, (error) => {
+    if (error) {
+        if (error.code === 'EADDRINUSE') {
+            console.error(`${PORT}번 포트를 이미 다른 프로그램(이전에 켜 둔 서버 등)이 쓰고 있어요. 그 서버를 끄고 다시 실행해 주세요.`);
+        } else {
+            console.error('API 서버를 시작하지 못했어요:', error);
+        }
+        process.exit(1);
+    }
     console.log(`API 서버 실행: http://localhost:${PORT}`);
 });
