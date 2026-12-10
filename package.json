@@ -1,0 +1,12 @@
+{
+  "name": "tltl",
+  "private": true,
+  "description": "또랑또랑 — 프로젝트 최상위에서 npm start 로 프론트엔드·백엔드를 한 번에 실행",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "setup": "node scripts/start.mjs --setup --setup-only"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
