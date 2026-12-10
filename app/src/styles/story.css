@@ -663,10 +663,10 @@ a.genre-card:hover,
   opacity: 0.5;
 }
 
-/* 학습 완료 화면: "한 번에 통과했어요!" (별점 = 몇 번째 도전에 통과했는지) */
-.done-tries {
-  align-self: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: #6b5a86;
+
+/* 통과 못 했을 때 결과 화면: 카드 아래 통과 기준 안내 */
+.done-card-note {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a8197;
 }

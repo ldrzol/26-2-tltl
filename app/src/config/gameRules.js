@@ -26,11 +26,9 @@ export const EPISODE_EXP = {
   REPLAY_RATE: 0.5, // 다시 풀기는 절반
 }
 
-// 에피소드 별점: 몇 번째 도전에 통과했는지 (통과 조건이 '객관식 전부 정답 + 글쓰기 2/3 이상'이라
-// 정답률로 주면 통과한 사람은 항상 별 3개가 되므로 도전 횟수로 준다)
-export const STARS_BY_TRY = {
-  THREE_MAX_TRIES: 1, // 한 번에 통과 ⭐⭐⭐
-  TWO_MAX_TRIES: 2, // 두 번째 도전에 통과 ⭐⭐, 세 번째부터 ⭐
+// 에피소드 통과 조건: 객관식은 모두 정답, 글쓰기 평가 기준은 이 개수 이상 충족
+export const PASS = {
+  WRITING_MIN_MET: 2,
 }
 
 // 정답률 기준 별점 (수준 진단 결과 등에서 사용)
