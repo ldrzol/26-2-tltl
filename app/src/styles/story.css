@@ -643,3 +643,11 @@ a.genre-card:hover,
 .writing-result {
   margin-top: 14px;
 }
+
+/* 학습 완료 화면: "한 번에 통과했어요!" (별점 = 몇 번째 도전에 통과했는지) */
+.done-tries {
+  align-self: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b5a86;
+}

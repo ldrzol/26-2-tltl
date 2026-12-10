@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SKILL_LABELS } from '../../config/gameRules'
-import { episodeAccuracy, starsFor } from '../../logic/result'
+import { episodeAccuracy, starsFor, starsForTries } from '../../logic/result'
 import { getStory } from '../../content'
 import AttendanceComplete from '../AttendanceComplete'
 import LevelBadge from '../LevelBadge'
@@ -20,6 +20,7 @@ import catSheet from '../../assets/figma/cat-sheet.png'
  * @param writing        { text, feedback } 글쓰기 답안과 AI 피드백
  * @param profile        현재 사용자 (경험치·에너지·완료 에피소드)
  * @param storyCompleted 이번 완료로 이야기를 처음 다 끝냈는지 → [완독 리포트 보기]
+ * @param tries          몇 번째 도전에 통과했는지 (completeEpisode 결과) → 별점. 없으면 정답률로 계산(개발용 화면)
  * @param onNext         다음 에피소드 (없으면 버튼 숨김)
  * @param onDone         작품 목록으로
  * @param onReport       완독 리포트
@@ -31,13 +32,14 @@ export default function EpisodeResult({
   writing,
   profile,
   storyCompleted,
+  tries,
   onNext,
   onDone,
   onReport,
 }) {
   const [pending, setPending] = useState(null) // 출석 창을 닫은 뒤 할 일
 
-  const stars = starsFor(result)
+  const stars = tries ? starsForTries(tries) : starsFor(result)
   const rate = episodeAccuracy(result)
   const story = getStory(episode.storyId)
   const epNo = story ? story.episodeIds.indexOf(episode.episodeId) + 1 : null
@@ -73,6 +75,9 @@ export default function EpisodeResult({
           </span>
         ))}
       </p>
+      {tries && (
+        <p className="done-tries">{tries === 1 ? '한 번에 통과했어요!' : `${tries}번째 도전에 통과했어요`}</p>
+      )}
       {reward?.level.levelUp && (
         <p className="done-levelup">
           레벨 업! Lv.{reward.level.prevLevel} → Lv.{reward.level.level}

@@ -1,4 +1,4 @@
-import { SKILLS, STARS } from '../config/gameRules.js'
+import { SKILLS, STARS, STARS_BY_TRY } from '../config/gameRules.js'
 
 /**
  * 학습 결과 집계 (Firebase 없이 계산만)
@@ -81,6 +81,13 @@ export function starsFor(result) {
   const a = episodeAccuracy(result)
   if (a >= STARS.THREE_AT) return 3
   if (a >= STARS.TWO_AT) return 2
+  return 1
+}
+
+/** 에피소드 별점 1~3: 이번 회차에서 몇 번째 도전(무료 재도전 포함)에 통과했는지 */
+export function starsForTries(tries = 1) {
+  if (tries <= STARS_BY_TRY.THREE_MAX_TRIES) return 3
+  if (tries <= STARS_BY_TRY.TWO_MAX_TRIES) return 2
   return 1
 }
 

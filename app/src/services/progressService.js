@@ -15,7 +15,7 @@ import { userDoc } from './userService'
 import { applySpendEnergy } from './energyService'
 import { applyEpisodeRewards } from './rewardService'
 import { applyEpisodeResult } from './resultService'
-import { aggregateEpisode, starsFor } from '../logic/result'
+import { aggregateEpisode, starsForTries } from '../logic/result'
 import { getStory, listStories } from '../content'
 import { episodeExp } from '../config/gameRules'
 import { todayKey } from '../utils/date'
@@ -82,6 +82,7 @@ export function startEpisode(uid, episode, today = todayKey()) {
       bestStars: prev.bestStars ?? null,
       expGained: prev.expGained ?? null,
       attempts: (prev.attempts ?? 0) + 1,
+      tries: 1, // 이번 회차의 도전 횟수 (무료 재도전마다 +1) → 별점
       startedAt: serverTimestamp(),
       completedAt: null,
       updatedAt: serverTimestamp(),
@@ -123,6 +124,7 @@ export function retryEpisode(uid, episode) {
       answers: {},
       writing: null,
       attempts: (progressSnap.data().attempts ?? 0) + 1,
+      tries: (progressSnap.data().tries ?? 1) + 1, // 재도전할수록 별이 줄어든다
       startedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     })
@@ -238,7 +240,8 @@ export function completeEpisode(uid, episode, today = todayKey()) {
     })
     applyEpisodeResult(tx, uid, { episodeId: episode.episodeId, skills: result.skills })
 
-    const stars = starsFor(result)
+    const tries = progress.tries ?? 1
+    const stars = starsForTries(tries)
     tx.update(progressDoc(uid, episode.episodeId), {
       status: 'completed',
       step: episode.steps.length,
@@ -264,7 +267,7 @@ export function completeEpisode(uid, episode, today = todayKey()) {
       story.episodeIds.every((id) => after.has(id)) &&
       !story.episodeIds.every((id) => before.has(id))
 
-    return { result, reward, stars, storyCompleted }
+    return { result, reward, stars, tries, storyCompleted }
   })
 }
 

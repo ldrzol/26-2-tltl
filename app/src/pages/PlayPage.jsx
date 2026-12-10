@@ -67,6 +67,7 @@ export default function PlayPage() {
         writing={progress.writing}
         profile={profile}
         storyCompleted={done.storyCompleted}
+        tries={done.tries}
         onNext={nextTarget ? () => navigate(nextTarget, VT) : null}
         onDone={() => navigate(homePath, VT)}
         onReport={() => navigate(`/report/${episode.storyId}`, VT)}
