@@ -13,6 +13,8 @@ import {
   saveWriting,
 } from '../services/progressService'
 import EpisodeResult from '../components/result/EpisodeResult'
+import EpisodeFailResult from '../components/result/EpisodeFailResult'
+import { aggregateEpisode, episodePassCheck } from '../logic/result'
 import { ProgressBar, TopBar } from '../components/AppChrome'
 import caretLeft from '../assets/figma/caret-left-28.svg'
 import caretPurple from '../assets/figma/caret-left-purple.svg'
@@ -39,6 +41,7 @@ export default function PlayPage() {
   const [done, setDone] = useState(null) // completeEpisode 결과 { result, reward, stars, storyCompleted }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [failed, setFailed] = useState(false) // 통과 못 했을 때 결과 화면
 
   // 복원: 저장된 단계·답 불러오기
   useEffect(() => {
@@ -91,6 +94,12 @@ export default function PlayPage() {
       setProgress(next)
       setView(null)
       if (next.step >= total) {
+        // 통과 기준을 먼저 화면에서 확인: 못 넘으면 서버에 완료 요청 없이 결과(틀린 문제) 화면으로
+        const local = aggregateEpisode(episode, next.answers, next.writing?.feedback)
+        if (!episodePassCheck(local, next.writing).passed) {
+          setFailed(true)
+          return
+        }
         const completion = await completeEpisode(user.uid, episode)
         setDone(completion)
       }
@@ -113,6 +122,7 @@ export default function PlayPage() {
       await retryEpisode(user.uid, episode)
       setProgress((prev) => ({ ...prev, step: 0, answers: {}, writing: null }))
       setView(null)
+      setFailed(false)
     } catch (e) {
       console.error(e)
       setError(e.message)
@@ -125,6 +135,23 @@ export default function PlayPage() {
   const goForward = () => setView(viewIndex + 1 >= stepIndex ? null : viewIndex + 1)
   const goBack = viewIndex > 0 ? () => setView(viewIndex - 1) : null
   const exit = () => navigate(homePath, VT)
+
+  // 모든 단계를 마쳤는데 통과하지 못한 경우: 별(맞힌 개수) · 틀린 문제 · 글쓰기 피드백
+  if (failed && viewIndex >= total) {
+    const local = aggregateEpisode(episode, progress.answers, progress.writing?.feedback)
+    return (
+      <EpisodeFailResult
+        episode={episode}
+        result={local}
+        check={episodePassCheck(local, progress.writing)}
+        writing={progress.writing}
+        busy={busy}
+        error={error}
+        onRetry={retry}
+        onExit={exit}
+      />
+    )
+  }
 
   // 모든 단계를 마쳤는데 완료 처리 전에 꺼졌던 경우
   if (viewIndex >= total) {
@@ -260,6 +287,10 @@ function StoryStep({ title, bg, text, busy, error, onExit, onNext }) {
           <img src={caretLeft} alt="" width="28" height="28" />
         </button>
         <h1 className="top-bar-title">{title}</h1>
+        {/* 남은 이야기 페이지를 건너뛰고 문제로 (문제 화면의 '이야기 다시 보기'로 지문은 계속 볼 수 있다) */}
+        <button type="button" className="story-skip" onClick={() => !busy && onNext()} disabled={busy}>
+          건너뛰기
+        </button>
       </header>
 
       <button type="button" className="story-dialog" onClick={next} disabled={busy}>

@@ -10,6 +10,10 @@ import SkillBars from '../components/result/SkillBars'
 import SkillReportSection from '../components/result/SkillReportSection'
 import { WrongAnswers } from '../components/result/AnswerReview'
 import { TopBar } from '../components/AppChrome'
+import ShareButton from '../components/ShareButton'
+import CheckupPrompt from '../components/CheckupPrompt'
+import { shareMessages } from '../utils/share'
+import { dismissCheckupPrompt } from '../services/checkupService'
 
 /**
  * 이야기 완독 리포트 (/report/:storyId) — 이야기의 모든 에피소드를 끝냈을 때
@@ -50,6 +54,8 @@ export default function StoryReportPage() {
   )
 
   const next = nextStory(storyId)
+  // 완독했고, 이 이야기에 대해 진단을 하거나 거절한 적이 없으면 수준 진단 권장 창
+  const showCheckupPrompt = allDone && !profile.checkupPrompts?.[storyId]
 
   return (
     <div className="screen result-page">
@@ -99,6 +105,7 @@ export default function StoryReportPage() {
       )}
 
       <div className="result-actions">
+        {allDone && <ShareButton text={shareMessages.storyDone(story.title, profile.name)} />}
         {allDone && next ? (
           <Link viewTransition to={`/home?story=${next.storyId}`} className="btn btn-primary btn-lg">
             다음 이야기: {next.title}
@@ -108,6 +115,14 @@ export default function StoryReportPage() {
           작품 목록으로
         </Link>
       </div>
+
+      {showCheckupPrompt && (
+        <CheckupPrompt
+          storyTitle={story.title}
+          storyId={storyId}
+          onDismiss={() => dismissCheckupPrompt(user.uid, storyId).catch(console.error)}
+        />
+      )}
     </div>
   )
 }

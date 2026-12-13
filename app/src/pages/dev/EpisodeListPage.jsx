@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { getEpisode, listStories } from '../../content'
 import { startEpisode, retryEpisode } from '../../services/progressService'
 import EnergyBadge from '../../components/EnergyBadge'
+import { refillEnergyForDev } from '../../services/energyService'
 
 /**
  * [개발용] 에피소드 목록 (/dev/episodes) — 스토리 모드 화면(박초이)이 나오기 전 진행 저장 테스트용
@@ -89,6 +90,14 @@ export default function EpisodeListPage() {
       </header>
       <p className="setting-desc">[개발용] 진행 저장·복원 테스트 — 도중에 탭을 닫았다가 다시 열어보세요.</p>
       <EnergyBadge energy={profile.energy} />
+      {/* [개발용] 에피소드 5개를 하루에 이어서 테스트할 때 (개발 서버에서만 열리는 페이지) */}
+      <button
+        type="button"
+        className="btn btn-light"
+        onClick={() => refillEnergyForDev(user.uid).catch((e) => setError(e.message))}
+      >
+        ⚡ 에너지 가득 채우기 (개발용)
+      </button>
 
       {error && <p className="auth-error" role="alert">{error}</p>}
 

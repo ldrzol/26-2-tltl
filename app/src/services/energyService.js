@@ -1,7 +1,8 @@
-import { runTransaction, serverTimestamp } from 'firebase/firestore'
+import { runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { userDoc } from './userService'
 import { spendEnergy } from '../logic/energy'
+import { ENERGY } from '../config/gameRules'
 import { todayKey } from '../utils/date'
 
 export class EnergyError extends Error {
@@ -22,6 +23,17 @@ export function applySpendEnergy(tx, uid, userData, today = todayKey()) {
   if (!result.ok) throw new EnergyError(result.remaining)
   tx.update(userDoc(uid), { energy: result.next, updatedAt: serverTimestamp() })
   return result.remaining
+}
+
+/**
+ * [개발용] 오늘 에너지를 하루 최대치로 다시 채우기 — /dev/episodes 의 버튼에서만 사용
+ * 게임 규칙(ENERGY.DAILY_MAX)은 그대로 두고, 여러 에피소드를 연달아 테스트할 때 쓴다
+ */
+export function refillEnergyForDev(uid, today = todayKey()) {
+  return updateDoc(userDoc(uid), {
+    energy: { current: ENERGY.DAILY_MAX, date: today },
+    updatedAt: serverTimestamp(),
+  })
 }
 
 /**

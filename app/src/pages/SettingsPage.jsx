@@ -83,6 +83,12 @@ export default function SettingsPage() {
         />
       </Section>
 
+      <Section title="학습">
+        <Link viewTransition to="/checkup" className="setting-row setting-link">
+          수준 진단 <span className="setting-value">처음보다 얼마나 늘었는지</span> <Caret />
+        </Link>
+      </Section>
+
       <InstallSection />
 
       <Section title="정보">

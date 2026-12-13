@@ -18,6 +18,7 @@ import AttendancePage from './pages/AttendancePage'
 import GenrePage from './pages/GenrePage'
 import StorySelectPage from './pages/StorySelectPage'
 import PlayPage from './pages/PlayPage'
+import CheckupPage from './pages/CheckupPage'
 import RewardTestPage from './pages/dev/RewardTestPage'
 import ResultTestPage from './pages/dev/ResultTestPage'
 import EpisodeListPage from './pages/dev/EpisodeListPage'
@@ -61,6 +62,7 @@ function AppEffects() {
  * /play/:episodeId  이야기 진행 · 퀴즈 · 글쓰기 · 학습 완료 (레벨 1 이상)
  * /settings    설정            (레벨 1 이상)
  * /report/:storyId  이야기 완독 리포트 (레벨 1 이상)
+ * /checkup    간단한 수준 진단 (레벨 1 이상, ?story=이야기ID)
  * /privacy, /terms  개인정보 처리방침·이용약관 (누구나)
  */
 function App() {
@@ -95,6 +97,7 @@ function App() {
             <Route path="/play/:episodeId" element={<PlayPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/report/:storyId" element={<StoryReportPage />} />
+            <Route path="/checkup" element={<CheckupPage />} />
             {/* 개발 서버(npm run dev)에서만 열리는 테스트 화면 */}
             {import.meta.env.DEV && <Route path="/dev/rewards" element={<RewardTestPage />} />}
             {import.meta.env.DEV && <Route path="/dev/result" element={<ResultTestPage />} />}

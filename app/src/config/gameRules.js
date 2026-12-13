@@ -26,7 +26,12 @@ export const EPISODE_EXP = {
   REPLAY_RATE: 0.5, // 다시 풀기는 절반
 }
 
-// 에피소드 별점: 이번 회차 정답률(객관식 + 글쓰기 기준) 기준
+// 에피소드 통과 조건: 객관식은 모두 정답, 글쓰기 평가 기준은 이 개수 이상 충족
+export const PASS = {
+  WRITING_MIN_MET: 2,
+}
+
+// 정답률 기준 별점 (수준 진단 결과 등에서 사용)
 export const STARS = {
   THREE_AT: 80, // 80% 이상 ⭐⭐⭐ (6개 중 1개 틀려도 별 3개)
   TWO_AT: 60, // 60% 이상 ⭐⭐, 그 아래는 ⭐

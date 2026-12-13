@@ -15,7 +15,7 @@ import { userDoc } from './userService'
 import { applySpendEnergy } from './energyService'
 import { applyEpisodeRewards } from './rewardService'
 import { applyEpisodeResult } from './resultService'
-import { aggregateEpisode, starsFor } from '../logic/result'
+import { aggregateEpisode, episodePassCheck, starsForEpisode } from '../logic/result'
 import { getStory, listStories } from '../content'
 import { episodeExp } from '../config/gameRules'
 import { todayKey } from '../utils/date'
@@ -203,16 +203,8 @@ export function completeEpisode(uid, episode, today = todayKey()) {
     }
     const result = aggregateEpisode(episode, progress.answers, progress.writing?.feedback)
 
-    // 객관식 3문제를 모두 맞혔는지 확인
-    const quizPassed =
-      result.questionCount === 3 &&
-      result.correctCount === 3
-
-    // 글쓰기 평가 기준 3개 중 2개 이상 충족했는지 확인
-    const writingPassed =
-      result.writingTotal === 3 &&
-      result.writingMet >= 2 &&
-      progress.writing?.feedback?.pending !== true
+    // 객관식 모두 정답 + 글쓰기 평가 기준 2개 이상 충족 (logic/result.js episodePassCheck)
+    const { quizPassed, writingPassed } = episodePassCheck(result, progress.writing)
 
     // 에피소드의 마지막 단계까지 진행했는지 확인
     const finishedSteps = progress.step >= episode.steps.length
@@ -238,7 +230,7 @@ export function completeEpisode(uid, episode, today = todayKey()) {
     })
     applyEpisodeResult(tx, uid, { episodeId: episode.episodeId, skills: result.skills })
 
-    const stars = starsFor(result)
+    const stars = starsForEpisode(result)
     tx.update(progressDoc(uid, episode.episodeId), {
       status: 'completed',
       step: episode.steps.length,

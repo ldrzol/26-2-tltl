@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SKILL_LABELS } from '../../config/gameRules'
-import { episodeAccuracy, starsFor } from '../../logic/result'
+import { episodeAccuracy, starsForEpisode } from '../../logic/result'
 import { getStory } from '../../content'
 import AttendanceComplete from '../AttendanceComplete'
 import LevelBadge from '../LevelBadge'
@@ -37,7 +37,7 @@ export default function EpisodeResult({
 }) {
   const [pending, setPending] = useState(null) // 출석 창을 닫은 뒤 할 일
 
-  const stars = starsFor(result)
+  const stars = starsForEpisode(result) // 맞힌 객관식 개수
   const rate = episodeAccuracy(result)
   const story = getStory(episode.storyId)
   const epNo = story ? story.episodeIds.indexOf(episode.episodeId) + 1 : null
